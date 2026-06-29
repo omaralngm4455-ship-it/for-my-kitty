@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fOR MY KITTY 💕💞</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f7eded;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #4a3b32;
+            text-align: center;
+            overflow-x: hidden;
+        }
+
+        /* شاشة الحماية والتحقق الكاملة عند الفتح */
+        #lockScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #1a1516;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+
+        /* أنيميشن فحص بصمة العين التفاعلي */
+        .eye-scanner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .eye-icon {
+            font-size: 80px;
+            position: relative;
+            animation: pulse-eye 1.5s infinite alternate;
+        }
+        /* خط الليزر الذي يتحرك فوق العين */
+        .scanner-laser {
+            position: absolute;
+            top: 0;
+            left: -10px;
+            width: 120px;
+            height: 4px;
+            background-color: #ff4081;
+            box-shadow: 0 0 15px #ff4081;
+            animation: scan-move 2s infinite ease-in-out;
+            border-radius: 50%;
+        }
+        .scan-text {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #f3d5d8;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* صندوق إدخال الباسورد */
+        .password-box {
+            display: none;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            animation: fadeInBox 0.5s ease;
+        }
+        .password-box h2 {
+            margin-top: 0;
+            color: #ff4081;
+            font-size: 22px;
+        }
+        .password-box input {
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 25px;
+            border: 2px solid #f3d5d8;
+            outline: none;
+            text-align: center;
+            width: 200px;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+        .password-box button {
+            padding: 10px 30px;
+            font-size: 16px;
+            background-color: #d1495b;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .password-box button:hover {
+            background-color: #ff4081;
+        }
+        .error-msg {
+            color: #ff1744;
+            margin-top: 10px;
+            font-size: 14px;
+            display: none;
+            font-weight: bold;
+        }
+
+        /* تأثيرات الحركة والأنيميشن */
+        @keyframes pulse-eye {
+            from { transform: scale(0.95); opacity: 0.8; }
+            to { transform: scale(1.05); opacity: 1; }
+        }
+        @keyframes scan-move {
+            0% { top: 10px; }
+            50% { top: 70px; }
+            100% { top: 10px; }
+        }
+        @keyframes fadeInBox {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* محتويات الموقع الأساسي */
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            backdrop-filter: blur(5px);
+            border: 1px solid #f3d5d8;
+        }
+        .main-title {
+            color: #d1495b;
+            font-size: 36px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .sub-names {
+            font-size: 16px;
+            color: #7d6b63;
+            margin-bottom: 25px;
+        }
+
+        /* قسم عداد الوقت */
+        .timer-section {
+            background: #fff5f6;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 20px auto;
+            max-width: 600px;
+            border: 1px solid #f3d5d8;
+        }
+        .timer-title {
+            font-size: 16px;
+            color: #7d6b63;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .timer-display {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        .time-box {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            min-width: 60px;
+        }
+        .time-box span {
+            display: block;
+            font-size: 20px;
+            font-weight: bold;
+            color: #d1495b;
+        }
+        .time-box label {
+            font-size: 11px;
+            color: #7d6b63;
+        }
+
+        /* منطقة الظروف الرئيسية الكبيرة */
+        .main-envelopes-zone {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .main-envelope-wrapper {
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            border: 1px solid #f3d5d8;
+            width: 160px;
+        }
+        .main-envelope-wrapper:hover {
+            transform: scale(1.05);
+        }
+        .main-envelope-icon {
+            font-size: 70px;
+            line-height: 1;
+        }
+        .envelope-label {
+            font-size: 14px;
+            color: #d1495b;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        /* شبكات الظروف الصغيرة */
+        .envelope-grid {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            grid-gap: 20px;
+            margin: 30px 0;
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+        }
+        .envelope-grid.show {
+            display: grid;
+            opacity: 1;
+        }
+
+        /* بطاقات الظروف التفاعلية */
+        .gift-box {
+            position: relative;
+            width: 100%;
+            height: 150px;
+            cursor: pointer;
+            perspective: 1000px;
+        }
+        .gift-box-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .gift-box.opened .gift-box-inner {
+            transform: rotateY(180deg);
+        }
+        .envelope-front, .photo-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .envelope-front {
+            background-color: #fff5f6;
+            border: 2px dashed #f3d5d8;
+            font-size: 45px;
+        }
+        .photo-back {
+            background-color: #fff;
+            transform: rotateY(180deg);
+            padding: 2px;
+        }
+        .photo-back img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        /* تصميم شاشة تكبير الصور (Lightbox) */
+        .image-viewer-modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .image-viewer-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+        .image-viewer-modal img {
+            max-width: 90%;
+            max-height: 85%;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.5);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        .image-viewer-modal.active img {
+            transform: scale(1);
+        }
+
+        .main-message {
+            font-size: 20px;
+            line-height: 1.8;
+            margin: 25px 0;
+            color: #2c1a1d;
+            font-weight: bold;
+        }
+        .languages-box {
+            background-color: #fff5f6;
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 4px solid #d1495b;
+            margin-top: 20px;
+        }
+        .lang-item {
+            font-size: 17px;
+            margin: 10px 0;
+            border-bottom: 1px dashed #f3d5d8;
+            padding-bottom: 8px;
+        }
+        .lang-item:last-child {
+            border-bottom: none;
+        }
+        .heart-icon {
+            color: #d1495b;
+            font-size: 40px;
+            animation: beat 1s infinite alternate;
+        }
+        @keyframes beat { to { transform: scale(1.1); } }
+
+        .music-player {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #fce4ec;
+            border-radius: 50px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة التحقق السرية -->
+    <div id="lockScreen">
+        <!-- أنيميشن فحص بصمة العين -->
+        <div class="eye-scanner" id="eyeScanner">
+            <div class="eye-icon">👁️<div class="scanner-laser"></div></div>
+            <div class="scan-text">Checking for beautiful green eyes... ⏳</div>
+        </div>
+
+        <!-- صندوق طلب الباسورد السري الجديد -->
+        <div class="password-box" id="passwordBox">
+            <h2>Access Granted 🔓</h2>
+            <p style="color: #eee; font-size: 14px; margin-bottom: 20px;">الرجاء إدخال كلمة المرور السرية لـ قطتي:</p>
+            <input type="password" id="passInput" placeholder="Password Here..." onkeypress="handleKeyPress(event)">
+            <br>
+            <button onclick="checkPassword()">Verify Identity</button>
+            <div class="error-msg" id="errorMsg">كلمة مرور خاطئة! حاولي مجدداً يا روحي ❌</div>
+        </div>
+    </div>
+
+    <!-- محتوى الموقع الأساسي -->
+    <div class="container">
+        <div class="main-title">fOR MY KITTY 💕💞</div>
+        <div class="sub-names">Diana • Диана • ديانا • cassie</div>
+        
+        <div class="heart-icon">💕</div>
+
+        <!-- قسم عداد الوقت -->
+        <div class="timer-section">
+            <div class="timer-title">الوقت الذي قضيناه معاً منذ أول يوم لتعارفنا 👩‍❤️‍👨</div>
+            <div class="timer-display">
+                <div class="time-box"><span id="years">00</span><label>سنة</label></div>
+                <div class="time-box"><span id="months">00</span><label>شهر</label></div>
+                <div class="time-box"><span id="days">00</span><label>يوم</label></div>
+                <div class="time-box"><span id="hours">00</span><label>ساعة</label></div>
+                <div class="time-box"><span id="minutes">00</span><label>دقيقة</label></div>
+                <div class="time-box"><span id="seconds">00</span><label>ثانية</label></div>
+            </div>
+        </div>
+
+        <!-- منطقة الظرفين الكبيرين الأساسيين -->
+        <div class="main-envelopes-zone">
+            <div class="main-envelope-wrapper" onclick="showGallery('kittyGrid')">
+                <div class="main-envelope-icon">✉️🐱</div>
+                <div class="envelope-label">FOR MY KITTY</div>
+            </div>
+            <div class="main-envelope-wrapper" onclick="showGallery('togetherGrid')">
+                <div class="main-envelope-icon">✉️👩‍❤️‍👨</div>
+                <div class="envelope-label">OUR MEMORIES</div>
+            </div>
+        </div>
+
+        <!-- 1. شبكة الظروف لصور ديانا بمفردها -->
+        <div class="envelope-grid" id="kittyGrid">
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'photo_2026-06-28_04-00-27 - Copy.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💝</div><div class="photo-back"><img src="photo_2026-06-28_04-00-27 - Copy.jpg"></div></div></div>
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'photo_2026-06-29_02-46-23.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💝</div><div class="photo-back"><img src="photo_2026-06-29_02-46-23.jpg"></div></div></div>
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'photo_2026-06-29_19-56-41.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💝</div><div class="photo-back"><img src="photo_2026-06-29_19-56-41.jpg"></div></div></div>
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'photo_2026-06-29_20-56-36.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💝</div><div class="photo-back"><img src="photo_2026-06-29_20-56-36.jpg"></div></div></div>
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'photo_2026-06-29_20-56-38.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💝</div><div class="photo-back"><img src="photo_2026-06-29_20-56-38.jpg"></div></div></div>
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'photo_2026-06-29_20-56-39.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💝</div><div class="photo-back"><img src="photo_2026-06-29_20-56-39.jpg"></div></div></div>
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'photo_2026-06-29_20-56-46.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💝</div><div class="photo-back"><img src="photo_2026-06-29_20-56-46.jpg"></div></div></div>
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'photo_2026-06-29_20-56-51.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💝</div><div class="photo-back"><img src="photo_2026-06-29_20-56-51.jpg"></div></div></div>
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'screenshot1.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💝</div><div class="photo-back"><img src="screenshot1.jpg"></div></div></div>
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'screenshot2.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💝</div><div class="photo-back"><img src="screenshot2.jpg"></div></div></div>
+        </div>
+
+        <!-- 2. شبكة الظروف لصوركما معاً والشات -->
+        <div class="envelope-grid" id="togetherGrid">
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'together1.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💞</div><div class="photo-back"><img src="together1.jpg"></div></div></div>
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'together2.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💞</div><div class="photo-back"><img src="together2.jpg"></div></div></div>
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'together3.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💞</div><div class="photo-back"><img src="together3.jpg"></div></div></div>
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'together4.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💞</div><div class="photo-back"><img src="together4.jpg"></div></div></div>
+            <div class="gift-box" onclick="handleEnvelopeClick(this, 'together5.jpg')"><div class="gift-box-inner"><div class="envelope-front">✉️💞</div><div class="photo-back"><img src="together5.jpg"></div></div></div>
+        </div>
+
+        <!-- شاشة العرض التكبيرية المنبثقة للصور -->
+        <div class="image-viewer-modal" id="imageModal" onclick="closeImageViewer()">
+            <img id="modalImg" src="" alt="Zoomed View">
+        </div>
+
+        <div class="main-message">
+            "Любовь моя, душа моя и моя прекрасная зеленоглазая девочка — мой прекрасный будущий engineer, — я тебя люблю. И мой любимый повар"
+        </div>
+
+        <div class="languages-box">
+            <div class="lang-item">بالعربي: <strong>بحبك ❤️</strong></div>
+            <div class="lang-item">По-русски: <strong>Я тебя люблю 🇷🇺</strong></div>
+            <div class="lang-item">In English: <strong>LOVE YOU 🇬🇧</strong></div>
+            <div class="lang-item">Auf Deutsch: <strong>Ich liebe dich 🇩🇪</strong></div>
+            <div class="lang-item">En español: <strong>Te amo 🇪🇸</strong></div>
+        </div>
+
+        <div class="music-player">
+            <p style="margin: 0 0 10px 0; font-size: 14px; color: #880e4f;">He is this lover 🎶</p>
+            <audio id="myAudio" controls loop>
+                <source src="music.mp3" type="audio/mpeg">
+            </audio>
+        </div>
+
+    </div>
+
+    <script>
+        // أنيميشن فحص بصمة العين أول ما يفتح الموقع
+        window.addEventListener('DOMContentLoaded', (event) => {
+            setTimeout(function() {
+                document.getElementById('eyeScanner').style.display = 'none';
+                document.getElementById('passwordBox').style.display = 'block';
+            }, 4000);
+        });
+
+        // تم التحديث هنا لتصبح كلمة السر cassia
+        function checkPassword() {
+            var enteredPass = document.getElementById('passInput').value;
+            if (enteredPass.toLowerCase() === 'cassia') {
+                var lockScreen = document.getElementById('lockScreen');
+                lockScreen.style.opacity = '0';
+                setTimeout(function() {
+                    lockScreen.style.visibility = 'hidden';
+                }, 800);
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        }
+
+        function handleKeyPress(e) {
+            if (e.keyCode === 13) {
+                checkPassword();
+            }
+        }
+
+        function showGallery(gridId) {
+            document.getElementById('kittyGrid').classList.remove('show');
+            document.getElementById('kittyGrid').style.display = 'none';
+            document.getElementById('togetherGrid').classList.remove('show');
+            document.getElementById('togetherGrid').style.display = 'none';
+
+            var targetGrid = document.getElementById(gridId);
+            targetGrid.style.display = 'grid';
+            setTimeout(() => { targetGrid.classList.add('show'); }, 50);
+
+            var audio = document.getElementById('myAudio');
+            audio.play().catch(e => console.log("Audio play started"));
+        }
+
+        function handleEnvelopeClick(element, imgSrc) {
+            if (!element.classList.contains('opened')) {
+                element.classList.add('opened');
+            } else {
+                var modal = document.getElementById('imageModal');
+                var modalImg = document.getElementById('modalImg');
+                modalImg.src = imgSrc;
+                modal.classList.add('active');
+            }
+        }
+
+        function closeImageViewer() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
+
+        // عداد تاريخ تعارفكم المتميز: 24 يونيو 2026 الساعة 12:40 صباحاً
+        const startDate = new Date("June 24, 2026 00:40:00").getTime();
+
+        setInterval(function() {
+            const now = new Date().getTime();
+            const difference = now - startDate;
+
+            const seconds = Math.floor((difference / 1000) % 60);
+            const minutes = Math.floor((difference / (1000 * 60)) % 60);
+            const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
+            const days = Math.floor((difference / (1000 * 60 * 60 * 24)) % 30.44);
+            const months = Math.floor((difference / (1000 * 60 * 60 * 24 * 30.44)) % 12);
+            const years = Math.floor(difference / (1000 * 60 * 60 * 24 * 365.25));
+
+            document.getElementById("years").innerText = years.toString().padStart(2, '0');
+            document.getElementById("months").innerText = months.toString().padStart(2, '0');
+            document.getElementById("days").innerText = days.toString().padStart(2, '0');
+            document.getElementById("hours").innerText = hours.toString().padStart(2, '0');
+            document.getElementById("minutes").innerText = minutes.toString().padStart(2, '0');
+            document.getElementById("seconds").innerText = seconds.toString().padStart(2, '0');
+        }, 1000);
+    </script>
+
+</body>
+</html>
